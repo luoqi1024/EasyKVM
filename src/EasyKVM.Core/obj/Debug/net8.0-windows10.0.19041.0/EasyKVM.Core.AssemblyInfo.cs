@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EasyKVM.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8de00aa36cf2061c8269a08fb3763e5dbc0c0b04")]
 [assembly: System.Reflection.AssemblyProductAttribute("EasyKVM.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EasyKVM.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
