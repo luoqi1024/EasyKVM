@@ -8,6 +8,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EasyKVM.Phase1.Console", "s
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EasyKVM.Phase2.Console", "src\EasyKVM.Phase2.Console\EasyKVM.Phase2.Console.csproj", "{D767144E-B2D5-4586-A7E7-434CE87D6530}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EasyKVM.Phase3.Console", "src\EasyKVM.Phase3.Console\EasyKVM.Phase3.Console.csproj", "{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,6 +28,10 @@ Global
 		{D767144E-B2D5-4586-A7E7-434CE87D6530}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D767144E-B2D5-4586-A7E7-434CE87D6530}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D767144E-B2D5-4586-A7E7-434CE87D6530}.Release|Any CPU.Build.0 = Release|Any CPU
+		{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
