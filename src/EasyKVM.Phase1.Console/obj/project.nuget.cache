@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "TOFOEXQq4kg=",
+  "success": true,
+  "projectFilePath": "D:\\dev\\gihub code\\EasyKVM\\src\\EasyKVM.Phase1.Console\\EasyKVM.Phase1.Console.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\m1352\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.19041.56\\microsoft.windows.sdk.net.ref.10.0.19041.56.nupkg.sha512"
+  ],
+  "logs": []
+}
