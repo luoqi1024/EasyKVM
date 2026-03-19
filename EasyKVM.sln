@@ -1,4 +1,4 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -9,6 +9,10 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EasyKVM.Phase2.Console", "src\EasyKVM.Phase2.Console\EasyKVM.Phase2.Console.csproj", "{D767144E-B2D5-4586-A7E7-434CE87D6530}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EasyKVM.Phase3.Console", "src\EasyKVM.Phase3.Console\EasyKVM.Phase3.Console.csproj", "{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{13B999A3-4221-49E7-AC09-EB4AF8C4BA3A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EasyKVM.Wpf", "src\EasyKVM.Wpf\EasyKVM.Wpf.csproj", "{D3A51520-4FC7-4DF3-ADA3-1441751941D3}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -32,8 +36,15 @@ Global
 		{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{983AA31A-AC5D-4DCA-BFD8-D9C60951057F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3A51520-4FC7-4DF3-ADA3-1441751941D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3A51520-4FC7-4DF3-ADA3-1441751941D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3A51520-4FC7-4DF3-ADA3-1441751941D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3A51520-4FC7-4DF3-ADA3-1441751941D3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D3A51520-4FC7-4DF3-ADA3-1441751941D3} = {13B999A3-4221-49E7-AC09-EB4AF8C4BA3A}
 	EndGlobalSection
 EndGlobal

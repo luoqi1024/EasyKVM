@@ -22,6 +22,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
     private readonly Dictionary<string, DiscoveredPeer> _peers = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _syncRoot = new();
     private readonly string _localInstanceId;
+    private NetworkRolePreference _preferredRole;
 
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
@@ -38,6 +39,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
         _options = options;
         _stateMachine = new NetworkRoleStateMachine();
         _localInstanceId = Guid.NewGuid().ToString("N");
+        _preferredRole = options.PreferredRole;
     }
 
     public event EventHandler<NetworkStateChangedEventArgs>? StateChanged;
@@ -49,6 +51,17 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
             lock (_syncRoot)
             {
                 return _currentSnapshot;
+            }
+        }
+    }
+
+    public NetworkRolePreference CurrentPreferredRole
+    {
+        get
+        {
+            lock (_syncRoot)
+            {
+                return _preferredRole;
             }
         }
     }
@@ -70,7 +83,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
             _currentSnapshot = _stateMachine.Evaluate(
                 _options.LocalHostName,
                 _localInstanceId,
-                _options.PreferredRole,
+                _preferredRole,
                 Array.Empty<DiscoveredPeer>());
 
             _listenTask = Task.Run(() => ListenLoopAsync(_cts.Token), _cts.Token);
@@ -136,6 +149,23 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
         {
             cts.Dispose();
         }
+    }
+
+    public void UpdatePreferredRole(NetworkRolePreference preferredRole)
+    {
+        lock (_syncRoot)
+        {
+            ThrowIfDisposed();
+
+            if (_preferredRole == preferredRole)
+            {
+                return;
+            }
+
+            _preferredRole = preferredRole;
+        }
+
+        RecomputeState();
     }
 
     public void Dispose()
@@ -292,7 +322,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
             snapshot = _stateMachine.Evaluate(
                 _options.LocalHostName,
                 _localInstanceId,
-                _options.PreferredRole,
+                _preferredRole,
                 _peers.Values);
 
             if (_currentSnapshot is null || HasMeaningfulDifference(_currentSnapshot, snapshot))

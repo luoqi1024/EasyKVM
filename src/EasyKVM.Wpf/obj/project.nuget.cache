@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "UXmVikm/LHQ=",
+  "success": true,
+  "projectFilePath": "D:\\dev\\gihub code\\EasyKVM\\src\\EasyKVM.Wpf\\EasyKVM.Wpf.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\m1352\\.nuget\\packages\\communitytoolkit.mvvm\\8.4.1\\communitytoolkit.mvvm.8.4.1.nupkg.sha512",
+    "C:\\Users\\m1352\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.25\\microsoft.net.illink.tasks.8.0.25.nupkg.sha512",
+    "C:\\Users\\m1352\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.19041.56\\microsoft.windows.sdk.net.ref.10.0.19041.56.nupkg.sha512"
+  ],
+  "logs": []
+}
