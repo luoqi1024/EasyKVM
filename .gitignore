@@ -1,0 +1,82 @@
+# Build output
+[Dd]ebug/
+[Rr]elease/
+[Bb]uild/
+[Pp]ublish/
+[Pp]ublished/
+x64/
+x86/
+ARM/
+ARM64/
+AnyCPU/
+
+# .NET / MSBuild
+[Bb]in/
+[Oo]bj/
+artifacts/
+TestResults/
+BenchmarkDotNet.Artifacts/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.userprefs
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!packages/build/
+*.nuget.props
+*.nuget.targets
+
+# Logs and diagnostics
+*.log
+*.tlog
+*.tmp
+*.temp
+*.trace
+*.cache
+*.pid
+
+# Test / coverage
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# Generated files
+Generated/
+*.g.cs
+*.g.i.cs
+*.generated.cs
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Publish profiles and local secrets
+*.pubxml.user
+*.publishsettings
+secrets.json
+appsettings.Development.json
+
+# Root packaging output
+EasyKVM_Release/
+EasyKVM_*.zip
+
+# Keep the root black-box dependency under version control
+!/[Bb]in/
+/bin/*
+!/bin/InputLeap/
+!/bin/InputLeap/**
