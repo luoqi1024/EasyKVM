@@ -71,7 +71,7 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
     public ObservableCollection<HotKeyKeyOption> HotKeyKeyOptions { get; }
 
     [ObservableProperty]
-    private string _windowTitle = "EasyKVM Control Deck";
+    private string _windowTitle = "EasyKVM 控制台";
 
     [ObservableProperty]
     private string _localHostName = Environment.MachineName;
@@ -83,13 +83,13 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
     private string _pairingStatus = "等待配对...";
 
     [ObservableProperty]
-    private string _currentRole = "Server";
+    private string _currentRole = "主控端";
 
     [ObservableProperty]
     private string _connectedPeer = "未发现对端";
 
     [ObservableProperty]
-    private string _monitorStatus = "正在读取显示器信息...";
+    private string _monitorStatus = "正在读取显示器状态...";
 
     [ObservableProperty]
     private string _hotKeySummary = "Ctrl + Alt + Q";
@@ -140,7 +140,7 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
     private async Task DeclareKeyboardHereAsync()
     {
         await ExecuteActionAsync(
-            "已宣告本机持有主控权",
+            "已将本机声明为主控端",
             async () => await _runtimeService.DeclareLocalControlAsync());
     }
 
@@ -148,8 +148,8 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
     private async Task SwitchToPeerAsync()
     {
         await ExecuteActionAsync(
-            "已向另一台电脑切换显示与主控权",
-            async () => await _runtimeService.SwitchToPeerAsync());
+            "已完成切换",
+            async () => await _runtimeService.ToggleControlAsync());
     }
 
     [RelayCommand]
@@ -231,11 +231,11 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
         {
             PairingStatus = "等待配对...";
             ConnectedPeer = "未发现对端";
-            CurrentRole = "Server";
+            CurrentRole = "主控端";
             return;
         }
 
-        CurrentRole = snapshot.LocalRole.ToString();
+        CurrentRole = snapshot.LocalRole == InputLeapRole.Server ? "主控端" : "被控端";
         PairingStatus = snapshot.ActivePeers.Count == 0
             ? "等待配对..."
             : $"已连接到：{snapshot.CounterpartHostName ?? snapshot.ControllerHostName}";
@@ -259,11 +259,11 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
         var monitors = _runtimeService.Monitors;
         if (monitors.Count == 0)
         {
-            return "未枚举到可访问的物理显示器";
+            return "未枚举到可访问的物理显示器。";
         }
 
         var monitor = monitors.FirstOrDefault(item => item.MonitorIndex == _runtimeService.MonitorIndex) ?? monitors[0];
         var peerSource = SelectedInputSource?.DisplayName ?? _runtimeService.PeerInputSource.ToDisplayName();
-        return $"{monitor.Description} | 本机默认源：{_runtimeService.LocalInputSource.ToDisplayName()} | 对端源：{peerSource}";
+        return $"{monitor.Description} | 本机输入源：{_runtimeService.LocalInputSource.ToDisplayName()} | 对端输入源：{peerSource}";
     }
 }

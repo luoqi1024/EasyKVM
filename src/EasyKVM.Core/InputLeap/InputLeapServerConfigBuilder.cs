@@ -36,6 +36,11 @@ public sealed class InputLeapServerConfigBuilder
         builder.AppendLine($"    {configuration.ClientScreenName}:");
         builder.AppendLine($"        {clientToServer} = {configuration.ServerScreenName}");
         builder.AppendLine("end");
+        builder.AppendLine();
+        builder.AppendLine("section: options");
+        builder.AppendLine("    clipboardSharing = false");
+        builder.AppendLine("    screenSaverSync = false");
+        builder.AppendLine("end");
 
         if (!string.IsNullOrWhiteSpace(configuration.ServerHostAlias) || !string.IsNullOrWhiteSpace(configuration.ClientHostAlias))
         {

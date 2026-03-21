@@ -1,6 +1,4 @@
 using System.Net;
-using System.Net.NetworkInformation;
-using System.Net.Sockets;
 using System.Threading;
 using EasyKVM.Core.Diagnostics;
 using EasyKVM.Core.Display;
@@ -55,7 +53,7 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
 
         Monitors = _ddcCiMonitorService.GetPhysicalMonitors();
         MonitorIndex = Monitors.FirstOrDefault()?.MonitorIndex ?? 0;
-        LocalIpAddress = ResolvePreferredIPv4Address();
+        LocalIpAddress = LocalNetworkEndpointResolver.ResolvePreferredIPv4AddressOrLoopback();
         RefreshLocalInputSource(forceCapture: true);
 
         _udpLanDiscoveryService.StateChanged += OnUdpStateChanged;
@@ -124,6 +122,7 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
     private async void OnUdpStateChanged(object? sender, NetworkStateChangedEventArgs e)
     {
         StateChanged?.Invoke(this, e);
+        NormalizePreferredRole(e.Snapshot);
         await EnsureInputLeapAlignmentAsync(e.Snapshot);
     }
 
@@ -140,7 +139,8 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
                     new InputLeapServerLaunchOptions(
                         snapshot.LocalHostName,
                         snapshot.CounterpartHostName ?? "Peer",
-                        InputLeapScreenSide.Right));
+                        InputLeapScreenSide.Right,
+                        LocalIpAddress));
 
                 return;
             }
@@ -158,7 +158,7 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
             _inputLeapProcessManager.StartClient(
                 new InputLeapClientLaunchOptions(
                     snapshot.LocalHostName,
-                    controllerPeer.IPAddress));
+                    $"{controllerPeer.IPAddress}:24800"));
         }
         catch (Exception exception)
         {
@@ -210,25 +210,23 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
         }
     }
 
-    private static string ResolvePreferredIPv4Address()
+    private void NormalizePreferredRole(NetworkStateSnapshot snapshot)
     {
-        var networkInterfaces = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(adapter =>
-                adapter.OperationalStatus == OperationalStatus.Up &&
-                adapter.NetworkInterfaceType != NetworkInterfaceType.Loopback);
-
-        foreach (var networkInterface in networkInterfaces)
+        var currentPreferredRole = _udpLanDiscoveryService.CurrentPreferredRole;
+        if (currentPreferredRole == NetworkRolePreference.Auto)
         {
-            var unicastAddress = networkInterface.GetIPProperties().UnicastAddresses
-                .FirstOrDefault(address => address.Address.AddressFamily == AddressFamily.InterNetwork);
-
-            if (unicastAddress is not null)
-            {
-                return unicastAddress.Address.ToString();
-            }
+            return;
         }
 
-        return IPAddress.Loopback.ToString();
+        var shouldResetToAuto =
+            currentPreferredRole == NetworkRolePreference.PreferClient &&
+            snapshot.LocalRole == InputLeapRole.Client &&
+            !string.Equals(snapshot.ControllerHostName, snapshot.LocalHostName, StringComparison.OrdinalIgnoreCase);
+
+        if (shouldResetToAuto)
+        {
+            _udpLanDiscoveryService.UpdatePreferredRole(NetworkRolePreference.Auto);
+        }
     }
 
     private void ThrowIfDisposed()

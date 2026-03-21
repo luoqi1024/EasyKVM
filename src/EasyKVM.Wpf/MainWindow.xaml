@@ -15,7 +15,7 @@
         AllowsTransparency="True"
         Background="Transparent">
     <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome CaptionHeight="44"
+        <shell:WindowChrome CaptionHeight="0"
                             ResizeBorderThickness="8"
                             CornerRadius="24"
                             GlassFrameThickness="0"
@@ -33,25 +33,55 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="22,0,22,0" MouseLeftButtonDown="OnTitleBarMouseLeftButtonDown">
+            <Grid Grid.Row="0"
+                  Margin="22,0,22,0"
+                  Background="Transparent"
+                  MouseLeftButtonDown="OnTitleBarMouseLeftButtonDown">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="12" Height="12" CornerRadius="6" Background="{StaticResource AccentBrush}" Margin="0,0,10,0" />
-                    <TextBlock Text="EasyKVM" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock Text=" | Phase 4" Margin="10,0,0,0" Foreground="{StaticResource ForegroundMutedBrush}" VerticalAlignment="Center" />
+                    <Border Width="12" Height="12" Margin="0,0,10,0" Background="{StaticResource AccentBrush}" CornerRadius="6" />
+                    <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold" Text="EasyKVM" />
+                    <TextBlock Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource ForegroundMutedBrush}"
+                               Text="| 控制台" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Width="36" Height="36" Margin="0,0,10,0" Click="OnMinimizeClick" Style="{StaticResource SecondaryButtonStyle}" Content="—" />
-                    <Button Width="36" Height="36" Click="OnCloseClick" Style="{StaticResource SecondaryButtonStyle}" Content="×" />
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Margin="0,0,10,0"
+                            Click="OnMinimizeClick"
+                            Style="{StaticResource TitleBarButtonStyle}">
+                        <Path Width="12"
+                              Height="2"
+                              Data="M 0 1 L 12 1"
+                              Stretch="Fill"
+                              Stroke="{StaticResource ForegroundBrush}"
+                              StrokeThickness="2" />
+                    </Button>
+                    <Button Click="OnCloseClick"
+                            Style="{StaticResource TitleBarButtonStyle}">
+                        <Path Width="12"
+                              Height="12"
+                              Data="M 1 1 L 11 11 M 11 1 L 1 11"
+                              Stretch="Fill"
+                              Stroke="{StaticResource ForegroundBrush}"
+                              StrokeThickness="1.8"
+                              StrokeEndLineCap="Round"
+                              StrokeStartLineCap="Round" />
+                    </Button>
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="1" Margin="22,8,22,22">
+            <Grid Grid.Row="1"
+                  Margin="22,8,22,22"
+                  shell:WindowChrome.IsHitTestVisibleInChrome="True">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.25*" />
                     <ColumnDefinition Width="0.95*" />
@@ -64,7 +94,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,18,18">
+                    <Border Margin="0,0,18,18" Style="{StaticResource CardBorderStyle}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -72,15 +102,28 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel>
-                                <TextBlock Text="本机状态" Style="{StaticResource SectionLabelStyle}" />
-                                <TextBlock Text="{Binding LocalHostName}" Style="{StaticResource TitleTextStyle}" Margin="0,10,0,4" />
-                                <TextBlock Text="{Binding LocalIpAddress, StringFormat=IP {0}}" Foreground="{StaticResource ForegroundMutedBrush}" />
-                                <Border Margin="0,18,0,0" Padding="14,10" CornerRadius="16" Background="{StaticResource AccentMutedBrush}">
+                                <TextBlock Style="{StaticResource SectionLabelStyle}" Text="本机状态" />
+                                <TextBlock Margin="0,10,0,4"
+                                           Style="{StaticResource TitleTextStyle}"
+                                           Text="{Binding LocalHostName}" />
+                                <TextBlock Foreground="{StaticResource ForegroundMutedBrush}"
+                                           Text="{Binding LocalIpAddress, StringFormat=IP {0}}" />
+                                <Border Margin="0,18,0,0"
+                                        Padding="14,10"
+                                        Background="{StaticResource AccentMutedBrush}"
+                                        CornerRadius="16">
                                     <StackPanel>
-                                        <TextBlock Text="局域网配对状态" Style="{StaticResource SectionLabelStyle}" />
-                                        <TextBlock Text="{Binding PairingStatus}" Margin="0,6,0,0" FontSize="18" FontWeight="SemiBold" />
-                                        <TextBlock Text="{Binding CurrentRole, StringFormat=当前角色：{0}}" Margin="0,4,0,0" Foreground="{StaticResource ForegroundMutedBrush}" />
-                                        <TextBlock Text="{Binding ConnectedPeer, StringFormat=对端设备：{0}}" Margin="0,2,0,0" Foreground="{StaticResource ForegroundMutedBrush}" />
+                                        <TextBlock Style="{StaticResource SectionLabelStyle}" Text="局域网配对状态" />
+                                        <TextBlock Margin="0,6,0,0"
+                                                   FontSize="18"
+                                                   FontWeight="SemiBold"
+                                                   Text="{Binding PairingStatus}" />
+                                        <TextBlock Margin="0,4,0,0"
+                                                   Foreground="{StaticResource ForegroundMutedBrush}"
+                                                   Text="{Binding CurrentRole, StringFormat=当前角色：{0}}" />
+                                        <TextBlock Margin="0,2,0,0"
+                                                   Foreground="{StaticResource ForegroundMutedBrush}"
+                                                   Text="{Binding ConnectedPeer, StringFormat=已连接到：{0}}" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -89,28 +132,39 @@
                                     Width="140"
                                     Height="46"
                                     VerticalAlignment="Top"
-                                    Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{Binding RefreshStatusCommand}"
-                                    Content="刷新状态" />
+                                    Content="刷新状态"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
                         </Grid>
                     </Border>
 
-                    <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Margin="0,0,18,18">
+                    <Border Grid.Row="1" Margin="0,0,18,18" Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <TextBlock Text="显示器与切换目标" Style="{StaticResource SectionLabelStyle}" />
-                            <TextBlock Text="另一台电脑连接的显示器接口" Margin="0,14,0,6" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource SectionLabelStyle}" Text="显示器与切换目标" />
+                            <TextBlock Margin="0,14,0,6"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Text="请选择另一台电脑连接到显示器的输入接口" />
                             <ComboBox ItemsSource="{Binding AvailableInputSources}"
                                       SelectedItem="{Binding SelectedInputSource}"
                                       DisplayMemberPath="DisplayName" />
-                            <TextBlock Text="{Binding MonitorStatus}" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{StaticResource ForegroundMutedBrush}" />
+                            <TextBlock Margin="0,14,0,0"
+                                       Foreground="{StaticResource ForegroundMutedBrush}"
+                                       Text="{Binding MonitorStatus}"
+                                       TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="0,0,18,0">
+                    <Border Grid.Row="2" Margin="0,0,18,0" Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <TextBlock Text="全局快捷键" Style="{StaticResource SectionLabelStyle}" />
-                            <TextBlock Text="{Binding HotKeySummary}" Margin="0,12,0,0" FontSize="28" FontWeight="Bold" />
-                            <TextBlock Text="修改热键后会立即重新注册全局拦截。" Margin="0,6,0,18" Foreground="{StaticResource ForegroundMutedBrush}" />
+                            <TextBlock Style="{StaticResource SectionLabelStyle}" Text="全局快捷键" />
+                            <TextBlock Margin="0,12,0,0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Text="{Binding HotKeySummary}" />
+                            <TextBlock Margin="0,6,0,18"
+                                       Foreground="{StaticResource ForegroundMutedBrush}"
+                                       Text="修改后会立即重新注册全局热键。" />
 
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -119,20 +173,20 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <ComboBox ItemsSource="{Binding HotKeyModifierOptions}"
+                                <ComboBox Margin="0,0,12,0"
+                                          ItemsSource="{Binding HotKeyModifierOptions}"
                                           SelectedItem="{Binding SelectedHotKeyModifier}"
-                                          DisplayMemberPath="DisplayName"
-                                          Margin="0,0,12,0" />
+                                          DisplayMemberPath="DisplayName" />
                                 <ComboBox Grid.Column="1"
+                                          Margin="0,0,12,0"
                                           ItemsSource="{Binding HotKeyKeyOptions}"
                                           SelectedItem="{Binding SelectedHotKeyKey}"
-                                          DisplayMemberPath="DisplayName"
-                                          Margin="0,0,12,0" />
+                                          DisplayMemberPath="DisplayName" />
                                 <Button Grid.Column="2"
                                         Width="120"
-                                        Style="{StaticResource SecondaryButtonStyle}"
                                         Command="{Binding ApplyHotKeySettingCommand}"
-                                        Content="应用快捷键" />
+                                        Content="应用"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -153,33 +207,40 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="主控权宣誓与切换" Style="{StaticResource SectionLabelStyle}" />
+                            <TextBlock Style="{StaticResource SectionLabelStyle}" Text="主控权切换" />
 
                             <TextBlock Grid.Row="1"
                                        Margin="0,12,0,0"
-                                       Text="当你确认键鼠当前插在这台电脑上，点击下面的大按钮强制本机成为 Server。"
-                                       TextWrapping="Wrap"
-                                       Foreground="{StaticResource ForegroundMutedBrush}" />
+                                       Foreground="{StaticResource ForegroundMutedBrush}"
+                                       Text="当你的键盘和鼠标物理连接在这台电脑上时，点击下方大按钮即可强制将本机切换为主控端。"
+                                       TextWrapping="Wrap" />
 
                             <Button Grid.Row="2"
                                     Margin="0,24,0,16"
                                     Height="108"
-                                    Style="{StaticResource PrimaryButtonStyle}"
                                     Command="{Binding DeclareKeyboardHereCommand}"
-                                    Content="我的键鼠插在这台电脑上" />
+                                    Content="我的键鼠插在这台电脑上"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
 
                             <StackPanel Grid.Row="3">
                                 <Button Height="60"
                                         Margin="0,0,0,12"
-                                        Style="{StaticResource SecondaryButtonStyle}"
                                         Command="{Binding SwitchToPeerCommand}"
-                                        Content="切换到另一台电脑" />
+                                        Content="切换到另一台电脑"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
 
-                                <Border Background="{StaticResource CardBrushAlt}" CornerRadius="18" Padding="16">
+                                <Border Padding="16"
+                                        Background="{StaticResource CardBrushAlt}"
+                                        CornerRadius="18">
                                     <StackPanel>
-                                        <TextBlock Text="联动结果" Style="{StaticResource SectionLabelStyle}" />
-                                        <TextBlock Text="按下上面的切换按钮或全局热键时，会并发执行 DDC/CI 画面切换与网络主从转移。" Margin="0,8,0,0" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding LastActionStatus}" Margin="0,14,0,0" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Style="{StaticResource SectionLabelStyle}" Text="联动说明" />
+                                        <TextBlock Margin="0,8,0,0"
+                                                   Text="点击上方按钮或按下全局热键时，系统会并发执行 DDC/CI 画面切换与网络主从切换。"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Margin="0,14,0,0"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   Text="{Binding LastActionStatus}"
+                                                   TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -188,9 +249,14 @@
 
                     <Border Grid.Row="1" Margin="0,18,0,0" Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <TextBlock Text="运行状态" Style="{StaticResource SectionLabelStyle}" />
-                            <TextBlock Text="{Binding LastActionStatus}" Margin="0,10,0,0" FontSize="16" FontWeight="SemiBold" />
-                            <ProgressBar Margin="0,14,0,0" Height="8" IsIndeterminate="{Binding IsBusy}" />
+                            <TextBlock Style="{StaticResource SectionLabelStyle}" Text="运行状态" />
+                            <TextBlock Margin="0,10,0,0"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding LastActionStatus}" />
+                            <ProgressBar Margin="0,14,0,0"
+                                         Height="8"
+                                         IsIndeterminate="{Binding IsBusy}" />
                         </StackPanel>
                     </Border>
                 </Grid>

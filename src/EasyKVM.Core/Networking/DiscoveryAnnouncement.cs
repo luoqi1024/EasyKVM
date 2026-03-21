@@ -6,4 +6,5 @@ public sealed record DiscoveryAnnouncement(
     string HostName,
     string IP,
     InputLeapRole Role,
+    NetworkRolePreference PreferredRole,
     string InstanceId);

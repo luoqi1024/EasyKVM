@@ -7,4 +7,5 @@ public sealed record DiscoveredPeer(
     string IPAddress,
     string InstanceId,
     InputLeapRole AdvertisedRole,
+    NetworkRolePreference PreferredRole,
     DateTimeOffset LastSeenAt);

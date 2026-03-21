@@ -30,6 +30,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
     private Task? _cleanupTask;
     private UdpClient? _listener;
     private UdpClient? _sender;
+    private LocalNetworkEndpoint? _localEndpoint;
     private bool _disposed;
     private NetworkStateSnapshot? _currentSnapshot;
 
@@ -77,9 +78,10 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
                 throw new InvalidOperationException("UDP 发现服务已经启动。");
             }
 
+            _localEndpoint = LocalNetworkEndpointResolver.ResolvePreferredIPv4Endpoint();
             _cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             _listener = CreateListener(_options.Port);
-            _sender = CreateSender();
+            _sender = CreateSender(_localEndpoint);
             _currentSnapshot = _stateMachine.Evaluate(
                 _options.LocalHostName,
                 _localInstanceId,
@@ -92,6 +94,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
         }
 
         PublishCurrentState();
+        LogSelectedLocalEndpoint();
         return Task.CompletedTask;
     }
 
@@ -119,6 +122,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
             _cleanupTask = null;
             _listener = null;
             _sender = null;
+            _localEndpoint = null;
         }
 
         if (cts is null)
@@ -231,6 +235,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
                         resolvedIpAddress,
                         announcement.InstanceId,
                         announcement.Role,
+                        announcement.PreferredRole,
                         DateTimeOffset.Now);
                 }
 
@@ -256,13 +261,14 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
                     var snapshot = _currentSnapshot!;
                     announcement = new DiscoveryAnnouncement(
                         _options.LocalHostName,
-                        ResolvePreferredIPv4Address(),
+                        _localEndpoint?.LocalAddress.ToString() ?? IPAddress.Loopback.ToString(),
                         snapshot.LocalRole,
+                        _preferredRole,
                         _localInstanceId);
                 }
 
                 var payload = JsonSerializer.SerializeToUtf8Bytes(announcement, SerializerOptions);
-                await _sender!.SendAsync(payload, new IPEndPoint(IPAddress.Broadcast, _options.Port));
+                await SendBroadcastAsync(payload, cancellationToken);
                 await Task.Delay(_options.BroadcastInterval, cancellationToken);
             }
         }
@@ -364,12 +370,54 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
         return listener;
     }
 
-    private static UdpClient CreateSender()
+    private async Task SendBroadcastAsync(byte[] payload, CancellationToken cancellationToken)
+    {
+        var sender = _sender!;
+        var endpoints = new List<IPEndPoint>
+        {
+            new(IPAddress.Broadcast, _options.Port)
+        };
+
+        if (_localEndpoint is not null &&
+            !IPAddress.Broadcast.Equals(_localEndpoint.BroadcastAddress))
+        {
+            endpoints.Add(new IPEndPoint(_localEndpoint.BroadcastAddress, _options.Port));
+        }
+
+        foreach (var endpoint in endpoints
+                     .DistinctBy(endpoint => endpoint.Address.ToString(), StringComparer.OrdinalIgnoreCase))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await sender.SendAsync(payload, endpoint);
+        }
+    }
+
+    private void LogSelectedLocalEndpoint()
+    {
+        if (_localEndpoint is null)
+        {
+            _logger.Log(
+                EasyKvmLogLevel.Warning,
+                "未找到可用的真实 IPv4 网卡，UDP 发现将回退到系统默认路由。");
+            return;
+        }
+
+        _logger.Log(
+            EasyKvmLogLevel.Info,
+            $"UDP 发现绑定网卡：{_localEndpoint.InterfaceName}, IP={_localEndpoint.LocalAddress}, Broadcast={_localEndpoint.BroadcastAddress}, Gateway={_localEndpoint.GatewayAddress?.ToString() ?? "N/A"}。");
+    }
+
+    private static UdpClient CreateSender(LocalNetworkEndpoint? localEndpoint)
     {
         var sender = new UdpClient(AddressFamily.InterNetwork)
         {
             EnableBroadcast = true
         };
+
+        if (localEndpoint is not null)
+        {
+            sender.Client.Bind(new IPEndPoint(localEndpoint.LocalAddress, 0));
+        }
 
         return sender;
     }
@@ -404,7 +452,8 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
             if (!string.Equals(oldPeer.HostName, newPeer.HostName, StringComparison.OrdinalIgnoreCase) ||
                 !string.Equals(oldPeer.IPAddress, newPeer.IPAddress, StringComparison.OrdinalIgnoreCase) ||
                 !string.Equals(oldPeer.InstanceId, newPeer.InstanceId, StringComparison.OrdinalIgnoreCase) ||
-                oldPeer.AdvertisedRole != newPeer.AdvertisedRole)
+                oldPeer.AdvertisedRole != newPeer.AdvertisedRole ||
+                oldPeer.PreferredRole != newPeer.PreferredRole)
             {
                 return true;
             }
@@ -412,28 +461,6 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
 
         return false;
     }
-
-    private static string ResolvePreferredIPv4Address()
-    {
-        var networkInterfaces = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(adapter =>
-                adapter.OperationalStatus == OperationalStatus.Up &&
-                adapter.NetworkInterfaceType != NetworkInterfaceType.Loopback);
-
-        foreach (var networkInterface in networkInterfaces)
-        {
-            var unicastAddress = networkInterface.GetIPProperties().UnicastAddresses
-                .FirstOrDefault(address => address.Address.AddressFamily == AddressFamily.InterNetwork);
-
-            if (unicastAddress is not null)
-            {
-                return unicastAddress.Address.ToString();
-            }
-        }
-
-        return IPAddress.Loopback.ToString();
-    }
-
     private void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);

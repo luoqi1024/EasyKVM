@@ -19,8 +19,11 @@ public sealed class NetworkRoleStateMachine
             .ThenBy(peer => peer.InstanceId, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        var localRole = ResolveLocalRole(localHostName, localInstanceId, preferredRole, peers);
-        var controllerHostName = ResolveControllerHostName(localHostName, localInstanceId, preferredRole, peers);
+        var controller = ResolveController(localHostName, localInstanceId, preferredRole, peers);
+        var localRole = string.Equals(controller.InstanceId, localInstanceId, StringComparison.OrdinalIgnoreCase)
+            ? InputLeapRole.Server
+            : InputLeapRole.Client;
+        var controllerHostName = controller.HostName;
         var counterpartHostName = peers.FirstOrDefault()?.HostName;
 
         return new NetworkStateSnapshot(
@@ -34,61 +37,50 @@ public sealed class NetworkRoleStateMachine
             DateTimeOffset.Now);
     }
 
-    private static InputLeapRole ResolveLocalRole(
+    private static ElectionKey ResolveController(
         string localHostName,
         string localInstanceId,
         NetworkRolePreference preferredRole,
         IReadOnlyList<DiscoveredPeer> peers)
     {
+        var local = new ElectionKey(localHostName, localInstanceId);
         if (peers.Count == 0)
         {
-            return preferredRole switch
-            {
-                NetworkRolePreference.PreferClient => InputLeapRole.Client,
-                _ => InputLeapRole.Server
-            };
+            return local;
         }
 
         if (preferredRole == NetworkRolePreference.PreferServer)
         {
-            return InputLeapRole.Server;
+            return local;
+        }
+
+        var preferServerPeers = peers
+            .Where(peer => peer.PreferredRole == NetworkRolePreference.PreferServer)
+            .Select(peer => new ElectionKey(peer.HostName, peer.InstanceId))
+            .ToArray();
+
+        if (preferServerPeers.Length > 0)
+        {
+            return preferServerPeers
+                .OrderBy(key => key.SortKey, StringComparer.OrdinalIgnoreCase)
+                .First();
         }
 
         if (preferredRole == NetworkRolePreference.PreferClient)
         {
-            return InputLeapRole.Client;
+            return peers
+                .Select(peer => new ElectionKey(peer.HostName, peer.InstanceId))
+                .OrderBy(key => key.SortKey, StringComparer.OrdinalIgnoreCase)
+                .First();
         }
 
-        var electedController = EnumerateElectionKeys(localHostName, localInstanceId, peers)
-            .OrderBy(key => key.SortKey, StringComparer.OrdinalIgnoreCase)
-            .First();
-
-        return string.Equals(electedController.InstanceId, localInstanceId, StringComparison.OrdinalIgnoreCase)
-            ? InputLeapRole.Server
-            : InputLeapRole.Client;
-    }
-
-    private static string ResolveControllerHostName(
-        string localHostName,
-        string localInstanceId,
-        NetworkRolePreference preferredRole,
-        IReadOnlyList<DiscoveredPeer> peers)
-    {
-        if (preferredRole == NetworkRolePreference.PreferServer || peers.Count == 0)
+        if (peers.Any(peer => peer.PreferredRole == NetworkRolePreference.PreferClient))
         {
-            return preferredRole == NetworkRolePreference.PreferClient && peers.Count > 0
-                ? peers[0].HostName
-                : localHostName;
-        }
-
-        if (preferredRole == NetworkRolePreference.PreferClient)
-        {
-            return peers[0].HostName;
+            return local;
         }
 
         return EnumerateElectionKeys(localHostName, localInstanceId, peers)
             .OrderBy(key => key.SortKey, StringComparer.OrdinalIgnoreCase)
-            .Select(key => key.HostName)
             .First();
     }
 

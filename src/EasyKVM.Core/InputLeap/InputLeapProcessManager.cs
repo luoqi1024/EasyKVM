@@ -37,6 +37,7 @@ public sealed class InputLeapProcessManager : IDisposable
             EnsureRoleNotRunning(InputLeapRole.Server);
 
             var sessionDirectory = CreateSessionDirectory(InputLeapRole.Server);
+            var profileDirectory = CreateProfileDirectory(sessionDirectory);
             var configPath = Path.Combine(sessionDirectory, "input-leap.conf");
             var logPath = Path.Combine(sessionDirectory, "input-leaps.log");
 
@@ -67,6 +68,8 @@ public sealed class InputLeapProcessManager : IDisposable
             startInfo.ArgumentList.Add("INFO");
             startInfo.ArgumentList.Add("--log");
             startInfo.ArgumentList.Add(logPath);
+            startInfo.ArgumentList.Add("--profile-dir");
+            startInfo.ArgumentList.Add(profileDirectory);
 
             if (!string.IsNullOrWhiteSpace(options.ListenAddress))
             {
@@ -94,6 +97,7 @@ public sealed class InputLeapProcessManager : IDisposable
             EnsureRoleNotRunning(InputLeapRole.Client);
 
             var sessionDirectory = CreateSessionDirectory(InputLeapRole.Client);
+            var profileDirectory = CreateProfileDirectory(sessionDirectory);
             var logPath = Path.Combine(sessionDirectory, "input-leapc.log");
 
             var startInfo = new ProcessStartInfo(_installation.ClientExecutablePath)
@@ -112,6 +116,8 @@ public sealed class InputLeapProcessManager : IDisposable
             startInfo.ArgumentList.Add("INFO");
             startInfo.ArgumentList.Add("--log");
             startInfo.ArgumentList.Add(logPath);
+            startInfo.ArgumentList.Add("--profile-dir");
+            startInfo.ArgumentList.Add(profileDirectory);
             startInfo.ArgumentList.Add(options.ServerAddress);
 
             var process = StartManagedProcess(InputLeapRole.Client, startInfo, sessionDirectory, null, logPath);
@@ -209,6 +215,13 @@ public sealed class InputLeapProcessManager : IDisposable
         var root = Path.Combine(Path.GetTempPath(), "EasyKVM", "InputLeap", role.ToString(), DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
         Directory.CreateDirectory(root);
         return root;
+    }
+
+    private static string CreateProfileDirectory(string sessionDirectory)
+    {
+        var profileDirectory = Path.Combine(sessionDirectory, "profile");
+        Directory.CreateDirectory(profileDirectory);
+        return profileDirectory;
     }
 
     private void StopAllInternal(string reason)
