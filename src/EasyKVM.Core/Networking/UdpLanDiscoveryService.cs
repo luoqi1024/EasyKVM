@@ -86,6 +86,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
                 _options.LocalHostName,
                 _localInstanceId,
                 _preferredRole,
+                InputLeapRole.Server,
                 Array.Empty<DiscoveredPeer>());
 
             _listenTask = Task.Run(() => ListenLoopAsync(_cts.Token), _cts.Token);
@@ -170,6 +171,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
         }
 
         RecomputeState();
+        RequestImmediateBroadcast();
     }
 
     public void Dispose()
@@ -329,6 +331,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
                 _options.LocalHostName,
                 _localInstanceId,
                 _preferredRole,
+                _currentSnapshot?.LocalRole ?? InputLeapRole.Server,
                 _peers.Values);
 
             if (_currentSnapshot is null || HasMeaningfulDifference(_currentSnapshot, snapshot))
@@ -373,16 +376,7 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
     private async Task SendBroadcastAsync(byte[] payload, CancellationToken cancellationToken)
     {
         var sender = _sender!;
-        var endpoints = new List<IPEndPoint>
-        {
-            new(IPAddress.Broadcast, _options.Port)
-        };
-
-        if (_localEndpoint is not null &&
-            !IPAddress.Broadcast.Equals(_localEndpoint.BroadcastAddress))
-        {
-            endpoints.Add(new IPEndPoint(_localEndpoint.BroadcastAddress, _options.Port));
-        }
+        var endpoints = BuildBroadcastEndpoints(_localEndpoint);
 
         foreach (var endpoint in endpoints
                      .DistinctBy(endpoint => endpoint.Address.ToString(), StringComparer.OrdinalIgnoreCase))
@@ -390,6 +384,72 @@ public sealed class UdpLanDiscoveryService : IAsyncDisposable, IDisposable
             cancellationToken.ThrowIfCancellationRequested();
             await sender.SendAsync(payload, endpoint);
         }
+    }
+
+    private void RequestImmediateBroadcast()
+    {
+        UdpClient? sender;
+        LocalNetworkEndpoint? localEndpoint;
+        DiscoveryAnnouncement? announcement;
+
+        lock (_syncRoot)
+        {
+            sender = _sender;
+            localEndpoint = _localEndpoint;
+
+            if (sender is null || _currentSnapshot is null)
+            {
+                return;
+            }
+
+            announcement = new DiscoveryAnnouncement(
+                _options.LocalHostName,
+                localEndpoint?.LocalAddress.ToString() ?? IPAddress.Loopback.ToString(),
+                _currentSnapshot.LocalRole,
+                _preferredRole,
+                _localInstanceId);
+        }
+
+        var payload = JsonSerializer.SerializeToUtf8Bytes(announcement, SerializerOptions);
+        var endpoints = BuildBroadcastEndpoints(localEndpoint);
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                foreach (var endpoint in endpoints
+                             .DistinctBy(item => item.Address.ToString(), StringComparer.OrdinalIgnoreCase))
+                {
+                    await sender.SendAsync(payload, endpoint);
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            catch (SocketException exception) when (exception.SocketErrorCode is SocketError.Interrupted or SocketError.OperationAborted)
+            {
+            }
+            catch (Exception exception)
+            {
+                _logger.Log(EasyKvmLogLevel.Warning, "立即发送 UDP 状态广播失败。", exception);
+            }
+        });
+    }
+
+    private IReadOnlyList<IPEndPoint> BuildBroadcastEndpoints(LocalNetworkEndpoint? localEndpoint)
+    {
+        var endpoints = new List<IPEndPoint>
+        {
+            new(IPAddress.Broadcast, _options.Port)
+        };
+
+        if (localEndpoint is not null &&
+            !IPAddress.Broadcast.Equals(localEndpoint.BroadcastAddress))
+        {
+            endpoints.Add(new IPEndPoint(localEndpoint.BroadcastAddress, _options.Port));
+        }
+
+        return endpoints;
     }
 
     private void LogSelectedLocalEndpoint()

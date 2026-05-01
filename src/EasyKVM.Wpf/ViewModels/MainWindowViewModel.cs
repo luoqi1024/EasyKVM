@@ -56,9 +56,19 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
                 .Concat(new[] { Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10, Key.F11, Key.F12 })
                 .Select(key => new HotKeyKeyOption(key, key.ToString())));
 
+        AvailableScreenSides = new ObservableCollection<ScreenSideOption>(
+            new[]
+            {
+                new ScreenSideOption(InputLeapScreenSide.Left, "左侧"),
+                new ScreenSideOption(InputLeapScreenSide.Right, "右侧"),
+                new ScreenSideOption(InputLeapScreenSide.Up, "上方"),
+                new ScreenSideOption(InputLeapScreenSide.Down, "下方")
+            });
+
         SelectedInputSource = AvailableInputSources.FirstOrDefault(option => option.Value == MonitorInputSource.Hdmi2);
         SelectedHotKeyModifier = HotKeyModifierOptions.First();
         SelectedHotKeyKey = HotKeyKeyOptions.First(option => option.Key == Key.Q);
+        SelectedScreenSide = AvailableScreenSides.First(option => option.Value == InputLeapScreenSide.Right);
 
         _runtimeService.StateChanged += OnRuntimeStateChanged;
         _hotKeyBindingService.HotKeyPressed += OnHotKeyPressed;
@@ -69,6 +79,8 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
     public ObservableCollection<HotKeyModifierOption> HotKeyModifierOptions { get; }
 
     public ObservableCollection<HotKeyKeyOption> HotKeyKeyOptions { get; }
+
+    public ObservableCollection<ScreenSideOption> AvailableScreenSides { get; }
 
     [ObservableProperty]
     private string _windowTitle = "EasyKVM 控制台";
@@ -112,6 +124,17 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
     }
 
     [ObservableProperty]
+    private ScreenSideOption? _selectedScreenSide;
+
+    partial void OnSelectedScreenSideChanged(ScreenSideOption? value)
+    {
+        if (value is not null)
+        {
+            _runtimeService.ScreenConfiguration = value.Value;
+        }
+    }
+
+    [ObservableProperty]
     private HotKeyModifierOption? _selectedHotKeyModifier;
 
     [ObservableProperty]
@@ -129,6 +152,11 @@ public partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
         if (SelectedInputSource is not null)
         {
             _runtimeService.PeerInputSource = SelectedInputSource.Value;
+        }
+
+        if (SelectedScreenSide is not null)
+        {
+            _runtimeService.ScreenConfiguration = SelectedScreenSide.Value;
         }
 
         ApplyHotKeySetting();

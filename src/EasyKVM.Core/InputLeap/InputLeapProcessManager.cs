@@ -70,6 +70,7 @@ public sealed class InputLeapProcessManager : IDisposable
             startInfo.ArgumentList.Add(logPath);
             startInfo.ArgumentList.Add("--profile-dir");
             startInfo.ArgumentList.Add(profileDirectory);
+            startInfo.ArgumentList.Add("--disable-crypto");
 
             if (!string.IsNullOrWhiteSpace(options.ListenAddress))
             {
@@ -118,6 +119,7 @@ public sealed class InputLeapProcessManager : IDisposable
             startInfo.ArgumentList.Add(logPath);
             startInfo.ArgumentList.Add("--profile-dir");
             startInfo.ArgumentList.Add(profileDirectory);
+            startInfo.ArgumentList.Add("--disable-crypto");
             startInfo.ArgumentList.Add(options.ServerAddress);
 
             var process = StartManagedProcess(InputLeapRole.Client, startInfo, sessionDirectory, null, logPath);

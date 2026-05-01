@@ -17,6 +17,7 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
     private bool _hasCapturedLocalInputSource;
     private bool _started;
     private bool _disposed;
+    private InputLeapScreenSide _screenConfiguration = InputLeapScreenSide.Right;
 
     public EasyKvmRuntimeService(
         IEasyKvmLogger logger,
@@ -41,6 +42,12 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
     public MonitorInputSource LocalInputSource { get; private set; } = MonitorInputSource.Hdmi1;
 
     public MonitorInputSource PeerInputSource { get; set; } = MonitorInputSource.Hdmi2;
+
+    public InputLeapScreenSide ScreenConfiguration
+    {
+        get => _screenConfiguration;
+        set => _screenConfiguration = value;
+    }
 
     public NetworkStateSnapshot? CurrentSnapshot => _udpLanDiscoveryService.CurrentSnapshot;
 
@@ -139,7 +146,7 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
                     new InputLeapServerLaunchOptions(
                         snapshot.LocalHostName,
                         snapshot.CounterpartHostName ?? "Peer",
-                        InputLeapScreenSide.Right,
+                        _screenConfiguration,
                         LocalIpAddress));
 
                 return;
@@ -218,10 +225,21 @@ public sealed class EasyKvmRuntimeService : IAsyncDisposable
             return;
         }
 
+        var controllerPeer = snapshot.ActivePeers
+            .FirstOrDefault(peer => string.Equals(peer.HostName, snapshot.ControllerHostName, StringComparison.OrdinalIgnoreCase));
+
         var shouldResetToAuto =
             currentPreferredRole == NetworkRolePreference.PreferClient &&
             snapshot.LocalRole == InputLeapRole.Client &&
-            !string.Equals(snapshot.ControllerHostName, snapshot.LocalHostName, StringComparison.OrdinalIgnoreCase);
+            controllerPeer?.AdvertisedRole == InputLeapRole.Server;
+
+        // FIXED Bug 2: 仅当对方已切换为 Server 角色时，才将本机的 PreferServer 重置为 Auto
+        // 原逻辑会在任何 Client 存在时就重置，导致 PreferServer 被立即覆盖
+        // 改为需要对方的 AdvertisedRole 也是 Server，确保两端状态已同步
+        shouldResetToAuto |=
+            currentPreferredRole == NetworkRolePreference.PreferServer &&
+            snapshot.LocalRole == InputLeapRole.Server &&
+            controllerPeer?.AdvertisedRole == InputLeapRole.Server;
 
         if (shouldResetToAuto)
         {
